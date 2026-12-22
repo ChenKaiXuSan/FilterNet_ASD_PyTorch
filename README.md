@@ -1,8 +1,10 @@
 # FilterNet: A Filtered Gait Motion Fusion Network for Classifying Adult Spinal Deformity
 
-<div align="center">
-  📌 Under Submission to ACM MM Asia 2025
-</div>
+PyTorch implementation of the following paper:
+
+> **FilterNet: A Filtered Gait Motion Fusion Network for Classifying Adult Spinal Deformity**  
+> Kaixu Chen, Tomoyuki Asada, Kousei Miura, Hideki Kadone, Kotaro Sakashita, Takahiro Sunami, Masashi Yamazaki, Itaru Kitahara, Yoshihiro Kuroda  
+> *2026 International Conference on Electronics, Information, and Communication (ICEIC)*, Macau, China, 2026, pp. 1–6. [doi:10.1109/ICEIC69189.2026.11386438](https://doi.org/10.1109/ICEIC69189.2026.11386438)
 
 ---
 
@@ -18,7 +20,7 @@
 
 - 🔍 A two-stage pipeline that first scores and filters diagnostically salient frames based on gait phase segmentation.
 - 🧠 Introduction of **FilterNet**, a frame-wise scoring model that enhances interpretability and model efficiency.
-- 📈 Comprehensive evaluation on a real-world clinical gait dataset, achieving state-of-the-art results in ASD classification.
+- 📈 Comprehensive evaluation on a real-world clinical gait dataset, reaching 74.5% accuracy and a 74.3% F1-score and outperforming the baseline methods.
 
 ---
 
@@ -54,7 +56,7 @@ The dataset includes 1,957 clips (2–10s each) from 81 patients with ASD, LCS_H
 ### Step 2: Train Classifier
 - Input: Top-T scored frames per gait phase
 - Model: 3D CNN or PhaseMix
-- Output: ASD / Control prediction
+- Output: Three-class prediction (ASD, DHS, LCS_HipOA)
 
 ---
 
@@ -70,14 +72,14 @@ pip install -r requirements.txt
 
 ### Step-by-step
 ```bash
-# Train FilterNet
-python -m project.filter_train.main
+# Train FilterNet (configs/filter_config.yaml)
+python -m filter.main data.root_path=/path/to/data
 
-# Inference: Generate frame scores
-python -m project.filter_score.main
+# Inference: generate frame scores (set the data paths in configs/filter_score.yaml)
+python -m filter.filter_score.main
 
-# Train classifier with filtered frames
-python -m project.phasemix_main
+# Train the classifier with the filtered frames (configs/classifier_config.yaml)
+python -m project.main data.root_path=/path/to/data train.filter=true
 ```
 
 > 💡 All modules are Hydra-compatible for configuration management.
@@ -96,6 +98,8 @@ cd /workspace/FilterNet_ASD_PyTorch
 
 ## Baseline Comparison
 
+Results (%) from Table II of the paper, averaged over 3-fold cross-validation.
+
 | Model | Accuracy | Precision | F1 Score |
 |-------|----------|-----------|----------|
 | CNN (no filter) | 52.56 | 81.11 | 54.01 |
@@ -106,6 +110,22 @@ cd /workspace/FilterNet_ASD_PyTorch
 ---
 
 ## Citation
+
+If you use this repository, please cite the FilterNet paper:
+
+```bibtex
+@inproceedings{chen2026filternet,
+  title     = {FilterNet: A Filtered Gait Motion Fusion Network for Classifying Adult Spinal Deformity},
+  author    = {Chen, Kaixu and Asada, Tomoyuki and Miura, Kousei and Kadone, Hideki and Sakashita, Kotaro and Sunami, Takahiro and Yamazaki, Masashi and Kitahara, Itaru and Kuroda, Yoshihiro},
+  booktitle = {2026 International Conference on Electronics, Information, and Communication (ICEIC)},
+  address   = {Macau, China},
+  year      = {2026},
+  pages     = {1--6},
+  doi       = {10.1109/ICEIC69189.2026.11386438}
+}
+```
+
+Earlier work this project builds on:
 
 **IEEE Access Version (PhaseMix)**
 ```bibtex
@@ -136,4 +156,6 @@ cd /workspace/FilterNet_ASD_PyTorch
 ---
 
 ## Acknowledgments
-This project is supported by the University of Tsukuba and conducted under ethical approval (H30-087).
+This work was supported by the MEXT Promotion of Development of a Joint Usage/Research System Project: Coalition of Universities for Research Excellence Program (CURE), Grant Number JPMXP1323015474.
+
+The study was approved by the University of Tsukuba Hospital Ethics Committee (H30-087).
